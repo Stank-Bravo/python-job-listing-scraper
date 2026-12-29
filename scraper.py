@@ -1,3 +1,5 @@
+from urllib.parse import urljoin
+
 import requests
 from bs4 import BeautifulSoup
 
@@ -20,6 +22,39 @@ def find_job_cards(html: str) -> list:
     return container.find_all("div", class_="card-content")
 
 
+def get_text(card, tag: str, class_name: str, default: str = "N/A") -> str:
+    """Safely extract stripped text from a matching child tag."""
+    found = card.find(tag, class_=class_name)
+    if found is None:
+        return default
+    return found.get_text(strip=True)
+
+
+def get_detail_url(card, base_url: str, default: str = "N/A") -> str:
+    """Find the 'Apply' link inside a job card and return its full URL."""
+    for link in card.find_all("a", class_="card-footer-item"):
+        if link.get_text(strip=True).lower() == "apply":
+            href = link.get("href")
+            if href:
+                return urljoin(base_url, href)
+    return default
+
+
+def extract_jobs(cards: list, base_url: str) -> list[dict[str, str]]:
+    """Extract job details from each card into a list of dictionaries."""
+    jobs = []
+    for card in cards:
+        jobs.append(
+            {
+                "title": get_text(card, "h2", "title"),
+                "company": get_text(card, "h3", "company"),
+                "location": get_text(card, "p", "location"),
+                "url": get_detail_url(card, base_url),
+            }
+        )
+    return jobs
+
+
 if __name__ == "__main__":
     try:
         html = fetch_html(URL)
@@ -27,7 +62,9 @@ if __name__ == "__main__":
         print(f"Failed to fetch webpage: {exc}")
     else:
         cards = find_job_cards(html)
-        if not cards:
-            print("No job cards found.")
+        jobs = extract_jobs(cards, URL)
+        if not jobs:
+            print("No job listings found.")
         else:
-            print(f"Found {len(cards)} job cards.")
+            print(f"Collected {len(jobs)} jobs.")
+            print("First job:", jobs[0])
