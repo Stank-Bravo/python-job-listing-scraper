@@ -1,3 +1,13 @@
+import csv
+from urllib.parse import urljoin
+
+import requests
+from bs4 import BeautifulSoup
+
+URL = "https://realpython.github.io/fake-jobs/"
+OUTPUT_FILE = "jobs.csv"
+
+
 from urllib.parse import urljoin
 
 import requests
@@ -54,6 +64,14 @@ def extract_jobs(cards: list, base_url: str) -> list[dict[str, str]]:
         )
     return jobs
 
+def save_to_csv(jobs: list[dict[str, str]], filename: str) -> None:
+    """Write a list of job dictionaries to a CSV file."""
+    fieldnames = ["title", "company", "location", "url"]
+    with open(filename, mode="w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(jobs)
+
 
 if __name__ == "__main__":
     try:
@@ -66,5 +84,5 @@ if __name__ == "__main__":
         if not jobs:
             print("No job listings found.")
         else:
-            print(f"Collected {len(jobs)} jobs.")
-            print("First job:", jobs[0])
+            save_to_csv(jobs, OUTPUT_FILE)
+            print(f"Saved {len(jobs)} job listings to {OUTPUT_FILE}.")
