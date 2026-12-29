@@ -1,6 +1,10 @@
 # Python Job Listing Scraper
 
+
 A beginner-friendly Python web scraper that collects job listings from the [Fake Python Jobs](https://realpython.github.io/fake-jobs/) practice website and saves them to a CSV file.
+
+Project URL: https://roadmap.sh/projects/job-listings-scraper
+
 
 ## Features
 
